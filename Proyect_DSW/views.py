@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.core.files.base import ContentFile
@@ -46,11 +47,14 @@ def home_view(request):
         else:
             user = models.User.objects.get(nick=username, passwd=passwd_cifrado)
             key = models.Keys.objects.get(user=user)
+            if settings.DEMO_MODE and user.nick == settings.DEMO_USER_NICK and timezone.now() >= key.caducidad:
+                key.caducidad = timezone.now() + timedelta(days=365)
+                key.save(update_fields=['caducidad'])
             caducidad = key.caducidad
             if timezone.now() < caducidad:
-                key_private_cifrada = key.private_key_file
-                key_public = key.public_key_file
-                iv = key.iv
+                key_private_cifrada = bytes(key.private_key_file)
+                key_public = bytes(key.public_key_file)
+                iv = bytes(key.iv)
                 file_bytes = file.read()
                 file_firmado = controllers.firmar(file_bytes, key_private_cifrada, passwd, iv)
                 key_public = keysss.convertir_bytes_llave_publica(key_public)
@@ -103,7 +107,10 @@ def gestorLLaves_view(request):
             key_private = keysss.generar_llave_privada()
             key_public = keysss.generar_llave_publica(key_private)
             key_public = keysss.convertir_llave_publica_bytes(key_public)
-            caducidad = datetime.now() + timedelta(minutes=10)
+            if settings.DEMO_MODE and user.nick == settings.DEMO_USER_NICK:
+                caducidad = timezone.now() + timedelta(days=365)
+            else:
+                caducidad = timezone.now() + timedelta(minutes=10)
             #Cifrar llave privada
             llave_AES = AES.generar_llave_aes(passwod)
             iv = os.urandom(16)
@@ -142,9 +149,12 @@ def verificarFirma_view(request):
         else:
             user = models.User.objects.get(nick=user)
             key = models.Keys.objects.get(user=user)
+            if settings.DEMO_MODE and user.nick == settings.DEMO_USER_NICK and timezone.now() >= key.caducidad:
+                key.caducidad = timezone.now() + timedelta(days=365)
+                key.save(update_fields=['caducidad'])
             caducidad = key.caducidad
             if timezone.now() < caducidad:
-                key_public = key.public_key_file
+                key_public = bytes(key.public_key_file)
                 file_bytes = file.read()
                 file_firma_bytes = file_firmado.read()
                 key_public = keysss.convertir_bytes_llave_publica(key_public)
@@ -204,7 +214,7 @@ def register(request):
             key_public = keysss.generar_llave_publica(key_private)
             key_public = keysss.convertir_llave_publica_bytes(key_public)
             #Creacion de vida util de llave
-            caducidad = datetime.now() + timedelta(minutes=10)
+            caducidad = timezone.now() + timedelta(minutes=10)
             #Cifrar llave privada
             llave_AES = AES.generar_llave_aes(passw)
             iv = os.urandom(16)

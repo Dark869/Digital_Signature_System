@@ -14,8 +14,11 @@
     <div class="container-fluid flex-grow-1">
         <header class="row">
             <div class="col-sm-12 bg-primary">
-                <div class="m-5 d-flex justify-content-center align-items-center">
-                    <h1 class="text-white">{% block encabezado %}{% endblock %}</h1>
+                <div class="m-5 d-flex justify-content-center align-items-center gap-3">
+                    <h1 class="text-white mb-0">{% block encabezado %}{% endblock %}</h1>
+                    {% if demo_mode %}
+                    <span class="badge bg-warning text-dark">Modo Demo</span>
+                    {% endif %}
                 </div>
             </div>
         </header>

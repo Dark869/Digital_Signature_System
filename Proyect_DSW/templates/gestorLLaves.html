@@ -19,6 +19,18 @@
             <label for="passwd" class="text-white">Contraseña:</label>
             <input type="password" name="passwd" id="passwd" class="form-control">
             <div class="valid-feedback">OK</div>
+            {% if demo_mode and username == demo_nick %}
+            <div class="text-end mt-2">
+                <button type="button" id="btn-demo-pass" class="btn btn-outline-info btn-sm">
+                    Usar contraseña demo
+                </button>
+            </div>
+            <script>
+                document.getElementById('btn-demo-pass').addEventListener('click', function () {
+                    document.getElementById('passwd').value = '{{ demo_password|escapejs }}';
+                });
+            </script>
+            {% endif %}
         </div>
 	    <div class="col pg-3">
 		    <button type="submit" name="generarLlaves" id="generarLlaves" class="btn btn-info">GENERAR NUEVO PAR DE LLAVES</button>

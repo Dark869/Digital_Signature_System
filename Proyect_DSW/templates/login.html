@@ -55,6 +55,26 @@
             <a href="/register/" class="text-primary">Regístrate aquí</a>.
         </p>
     </div>
+    {% if demo_mode %}
+    <div class="col-md-12 d-flex justify-content-center mt-3">
+        <div class="card bg-secondary text-white border-info w-100" style="max-width: 420px;">
+            <div class="card-body text-center">
+                <span class="badge bg-info text-dark mb-2">Modo Demo</span>
+                <p class="mb-1"><strong>Usuario:</strong> <code>{{ demo_nick }}</code></p>
+                <p class="mb-3"><strong>Contraseña:</strong> <code>{{ demo_password }}</code></p>
+                <button type="button" id="btn-demo-fill" class="btn btn-outline-light btn-sm">
+                    Rellenar credenciales demo
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('btn-demo-fill').addEventListener('click', function () {
+            document.getElementById('nick').value = '{{ demo_nick|escapejs }}';
+            document.getElementById('passwd').value = '{{ demo_password|escapejs }}';
+        });
+    </script>
+    {% endif %}
 </div>
 
 {% endblock %}

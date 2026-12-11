@@ -29,6 +29,18 @@
                 </div>
                 <div class="col-md-12">
                     <input type="password" name="passwd" id="passwd" class="form-control">
+                    {% if demo_mode and username == demo_nick %}
+                    <div class="text-end mt-2">
+                        <button type="button" id="btn-demo-pass" class="btn btn-outline-info btn-sm">
+                            Usar contraseña demo
+                        </button>
+                    </div>
+                    <script>
+                        document.getElementById('btn-demo-pass').addEventListener('click', function () {
+                            document.getElementById('passwd').value = '{{ demo_password|escapejs }}';
+                        });
+                    </script>
+                    {% endif %}
                 </div>
             </div>
             <div id ="button-submit" class="row justify-content-center m-2">
